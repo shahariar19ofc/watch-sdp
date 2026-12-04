@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { saveSpendOffer } from "./spend-offer.ts";
+import { paymentLabel, paymentOptions } from "./payment-status.ts";
 import { type Actor } from "./identity.ts";
 import type { Tx } from "./database.ts";
 import {
@@ -40,6 +41,7 @@ const permitted: Record<string, string> = {
   "rider.save": "orders.assign",
   "rider.remove": "orders.assign",
   collection: "payments.manage",
+  "payment.status": "payments.manage",
   refund: "payments.manage",
   returnDecision: "payments.manage",
   ticket: "support.manage",
@@ -459,13 +461,29 @@ export async function manage(t: Tx, a: Actor, action: string, b: Row) {
       ],
     );
     requireThat(o, "Order unavailable.", 404);
-  } else if (action === "collection") {
-    const o = await t.one(
-      "UPDATE payments p SET status='Paid',updated_at=now() FROM orders o WHERE o.id=$1 AND p.order_id=o.id AND o.status='Delivered' AND p.status='Pending' AND p.method='COD' RETURNING o.user_id,o.number",
-      [id.parse(b.id)],
-    );
-    requireThat(o, "Only delivered, uncollected COD orders are eligible.");
-    await notify(t, o.user_id, o.number + " · Payment collected");
+  } else if (action === "payment.status" || action === "collection") {
+    const orderId = id.parse(b.id);
+    const o = await t.one("SELECT status,user_id,number FROM orders WHERE id=$1 FOR UPDATE", [orderId]);
+    requireThat(o, "Order unavailable.", 404);
+    const p = await t.one("SELECT method,status,status_revision FROM payments WHERE order_id=$1 FOR UPDATE", [orderId]);
+    requireThat(p, "Payment unavailable.", 404);
+    const legacy = action === "collection";
+    const next = legacy ? "Paid" : str(30).parse(b.status);
+    if (legacy) {
+      requireThat(o.status === "Delivered" && p.status === "Pending", "Only delivered, uncollected COD orders are eligible.");
+    } else {
+      const revision = z.number().int().nonnegative().parse(b.revision);
+      requireThat(p.method === "COD" && o.status !== "Cancelled", "This payment is unavailable for manual changes.", 409);
+      if (p.status === next) return { message: "Payment status is up to date." };
+      requireThat(revision === p.status_revision,
+        "This payment changed. Refresh the page before updating it.", 409);
+    }
+    requireThat(paymentOptions(p.method, p.status, o.status).includes(next),
+      "This payment status change is unavailable.", 409);
+    await t.q("UPDATE payments SET status=$2,status_revision=status_revision+1,updated_at=now() WHERE order_id=$1", [orderId, next]);
+    await audit(t, a, "Payment status", o.number, paymentLabel(p.status) + " → " + paymentLabel(next));
+    await notify(t, o.user_id, o.number + " · Payment " + paymentLabel(next).toLowerCase());
+    return { message: "Payment status updated." };
   } else if (action === "returnDecision") {
     const next = z.enum(["Approved", "Rejected", "Received"]).parse(b.status);
     const previous = next === "Received" ? "Approved" : "Requested";
@@ -484,12 +502,15 @@ export async function manage(t: Tx, a: Actor, action: string, b: Row) {
   } else if (action === "refund") {
     const amount = integer(1).parse(b.amount);
     const p = await t.one(
-      "UPDATE payments SET refunded=refunded+$2,status=CASE WHEN refunded+$2=amount THEN 'Refunded' ELSE 'Partially refunded' END,updated_at=now() WHERE order_id=$1 AND status IN ('Paid','Partially refunded') AND refunded+$2<=amount AND EXISTS(SELECT 1 FROM returns WHERE order_id=$1 AND status='Received') RETURNING id",
-      [id.parse(b.id), amount],
+      `UPDATE payments SET refunded=refunded+$2,status=CASE WHEN refunded+$2=amount THEN 'Refunded' ELSE 'Partially refunded' END,updated_at=now()
+       WHERE order_id=$1 AND status IN ('Paid','Partially refunded') AND refunded+$2<=amount AND ($3::integer IS NULL OR refunded=$3)
+       AND (EXISTS(SELECT 1 FROM returns WHERE order_id=$1 AND status='Received')
+         OR (method='COD' AND EXISTS(SELECT 1 FROM orders WHERE id=$1 AND status='Cancelled'))) RETURNING id`,
+      [id.parse(b.id), amount, b.previous_refunded === undefined ? null : integer().parse(b.previous_refunded)],
     );
     requireThat(
       p,
-      "Refund exceeds the collected balance or the return is incomplete.",
+      "Check the latest refundable balance and confirm the return or order cancellation.",
     );
     const o = await t.one("SELECT number,user_id FROM orders WHERE id=$1", [
       b.id,

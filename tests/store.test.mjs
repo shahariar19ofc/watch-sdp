@@ -544,3 +544,58 @@ test("staff invitations, catalogue changes, promotions, CMS, reports, and audit"
   await assert.rejects(tx((t) => report(t, employee, "Payments")));
   assert.ok((await tx((t) => adminRead(t, owner, "activity", {}))).rows.length);
 });
+
+test("COD status changes keep receipts, cancellations and refunds consistent", async () => {
+  const buyer = { user: null, owner: "g:payment-status-test" };
+  await tx(t => shopping(t, buyer, "cart", { id: p.id, quantity: 1 }));
+  const placed = await tx(t => shopping(t, buyer, "checkout", { ...req, key: randomUUID(), coupon: "" }));
+  const number = placed.redirect.split("/").pop();
+  const { id, total } = await tx(t => orderDetail(t, buyer, number));
+  const update = (status, revision, staff = manager) =>
+    tx(t => manage(t, staff, "payment.status", { id, status, revision }));
+  const overview = () => tx(async t => (await adminRead(t, owner, "overview", {})).money);
+  const initial = await overview();
+  await assert.rejects(update("Paid", 0, employee), /Permission denied/);
+  await assert.rejects(update("Refunded", 0), /unavailable/);
+  await update("Failed", 0);
+  await update("Pending", 1);
+  await assert.rejects(update("Paid", 0), /changed/);
+  await update("Cancelled", 2);
+  assert.equal((await overview()).pending, initial.pending - total);
+  assert.equal((await tx(t => orderDetail(t, buyer, number))).status, "Pending");
+  await update("Pending", 3);
+  await update("On hold", 4);
+  assert.equal((await overview()).pending, initial.pending);
+  await update("Paid", 5);
+  await update("Paid", 5);
+  const collected = await overview();
+  assert.equal(collected.pending, initial.pending - total);
+  assert.equal(collected.collected, initial.collected + total);
+  await assert.rejects(update("Cancelled", 6), /unavailable/);
+  const events = await tx(t => t.q("SELECT kind,amount FROM payment_events WHERE order_id=$1", [id]));
+  assert.deepEqual(events, [{ kind: "Collection", amount: total }]);
+  await tx(t => changeStatus(t, owner, { id, status: "Cancelled", note: "Order cancelled after cash was received" }));
+  assert.equal((await tx(t => orderDetail(t, buyer, number))).payment_status, "Paid");
+  const refund = (amount, previous_refunded) => tx(t => manage(t, owner, "refund", { id, amount, previous_refunded }));
+  await refund(100, 0);
+  await assert.rejects(refund(100, 0));
+  await refund(total - 100, 100);
+  assert.equal((await tx(t => orderDetail(t, buyer, number))).payment_status, "Refunded");
+  assert.equal((await overview()).refunds, initial.refunds + total);
+});
+
+test("gateway payments stay provider-verified and cancelling a held order closes collection", async () => {
+  const buyer = { user: null, owner: "g:held-order-test" };
+  await tx(t => shopping(t, buyer, "cart", { id: p.id, quantity: 1 }));
+  const placed = await tx(t => shopping(t, buyer, "checkout", { ...req, key: randomUUID(), coupon: "" }));
+  const number = placed.redirect.split("/").pop();
+  const { id } = await tx(t => orderDetail(t, buyer, number));
+  const update = (status, revision) => tx(t => manage(t, owner, "payment.status", { id, status, revision }));
+  await tx(t => t.q("UPDATE payments SET method='SSLCOMMERZ' WHERE order_id=$1", [id]));
+  await assert.rejects(update("Paid", 0), /manual changes/);
+  await tx(t => t.q("UPDATE payments SET method='COD' WHERE order_id=$1", [id]));
+  await update("On hold", 0);
+  await tx(t => changeStatus(t, owner, { id, status: "Cancelled", note: "Customer cancelled" }));
+  assert.equal((await tx(t => orderDetail(t, buyer, number))).payment_status, "Cancelled");
+  await assert.rejects(update("Pending", 2), /manual changes/);
+});

@@ -156,7 +156,7 @@ export async function orderDetail(
 ) {
   const get = () =>
     t.one(
-      "SELECT o.*,p.status AS payment_status,p.method,p.refunded FROM orders o JOIN payments p ON p.order_id=o.id WHERE o.number=$1",
+      "SELECT o.*,p.status AS payment_status,p.status_revision AS payment_revision,p.method,p.refunded FROM orders o JOIN payments p ON p.order_id=o.id WHERE o.number=$1",
       [number],
     );
   const o =
@@ -186,6 +186,7 @@ export async function orderDetail(
   );
   const detail: Row = { ...o, items, history, return: ret };
   if (!operator) {
+    delete detail.payment_revision;
     delete detail.internal_note;
     delete detail.assigned_to;
     delete detail.checkout_key;
@@ -389,7 +390,7 @@ export async function changeStatus(t: Tx, a: Actor, b: Row) {
     ))
       await stock(t, a, i.product_id, i.quantity, o.number + " cancellation");
     await t.q(
-      "UPDATE payments SET status='Cancelled',updated_at=now() WHERE order_id=$1 AND status='Pending'",
+      "UPDATE payments SET status='Cancelled',status_revision=status_revision+1,updated_at=now() WHERE order_id=$1 AND status IN ('Pending','On hold','Failed')",
       [o.id],
     );
   }

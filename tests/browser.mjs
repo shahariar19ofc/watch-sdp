@@ -170,6 +170,27 @@ try {
       await orderRow.getByRole("link",{name:"Open order"}).click();
       await rider.getByRole("button",{name:"Remove delivery person"}).click();
       await rider.getByRole("link",{name:"01700000002"}).waitFor({state:"detached"});
+      const payment = staff.getByRole("region", { name: "Payment management" });
+      const next = role === "super-admin" ? "On hold" : "Paid";
+      const label = next === "Paid" ? "Received" : next;
+      await payment.getByLabel("Payment status", { exact: true }).selectOption(next);
+      await payment.getByRole("button", { name: "Save payment status" }).click();
+      await staff.getByText("COD · " + label, { exact: true }).waitFor();
+      await payment.getByRole("link", { name: "View payment and returns" }).click();
+      const paymentRow = staff.getByRole("row").filter({ hasText: number });
+      await paymentRow.getByRole("cell", { name: label, exact: true }).waitFor();
+      if (role === "super-admin") {
+        await paymentRow.getByText("Update payment", { exact: true }).click();
+        await paymentRow.getByLabel("Payment status", { exact: true }).selectOption("Cancelled");
+        await paymentRow.getByRole("button", { name: "Save payment status" }).click();
+        await paymentRow.getByRole("cell", { name: "Cancelled", exact: true }).waitFor();
+        await paymentRow.getByLabel("Payment status", { exact: true }).selectOption("Pending");
+        await paymentRow.getByRole("button", { name: "Save payment status" }).click();
+        await paymentRow.getByRole("cell", { name: "Pending", exact: true }).waitFor();
+      } else {
+        await page.goto(origin + "/order/" + number);
+        await page.getByText("COD · Received", { exact: true }).waitFor();
+      }
     }
     if (role === "super-admin") {
       for (const [tab, heading] of [

@@ -145,7 +145,7 @@ export async function adminRead(
         : [];
     const money = finance
       ? await t.one(
-          "SELECT coalesce(sum(p.amount) FILTER(WHERE p.status IN ('Paid','Refunded','Partially refunded')),0)::float collected,coalesce(sum(p.refunded),0)::float refunds,coalesce(sum(p.amount) FILTER(WHERE p.status='Pending'),0)::float pending FROM orders o JOIN payments p ON p.order_id=o.id" +
+          "SELECT coalesce(sum(p.amount) FILTER(WHERE p.status IN ('Paid','Refunded','Partially refunded')),0)::float collected,coalesce(sum(p.refunded),0)::float refunds,coalesce(sum(p.amount) FILTER(WHERE p.status IN ('Pending','On hold','Failed')),0)::float pending FROM orders o JOIN payments p ON p.order_id=o.id" +
             condition,
           params,
         )
@@ -275,7 +275,7 @@ export async function adminRead(
   if (tab === "payments")
     return {
       rows: await t.q(
-        "SELECT o.id,o.number,o.status order_status,p.status,p.method,p.amount,p.refunded,r.status return_status,r.reason FROM payments p JOIN orders o ON o.id=p.order_id LEFT JOIN returns r ON r.order_id=o.id WHERE ($1::text='' OR o.number=$1) ORDER BY p.updated_at DESC",
+        "SELECT o.id,o.number,o.status order_status,p.status,p.status_revision,p.method,p.amount,p.refunded,r.status return_status,r.reason FROM payments p JOIN orders o ON o.id=p.order_id LEFT JOIN returns r ON r.order_id=o.id WHERE ($1::text='' OR o.number=$1) ORDER BY p.updated_at DESC",
         [(f.number || "").slice(0,40)],
       ),
     };

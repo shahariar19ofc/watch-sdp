@@ -30,6 +30,7 @@ import {
   type Row,
 } from "@/lib/roles";
 import { reportTypes } from "@/lib/report-types";
+import { paymentLabel, paymentOptions } from "@/lib/payment-status";
 import { MeasurementDesk, FollowUps } from "./WatchTools";
 const nav = [
   ["overview", "Overview", "", LayoutDashboard],
@@ -478,7 +479,7 @@ function Overview() {
         {data.money && (
           <>
             <div>
-              <small>Net COD collected</small>
+              <small>Net payments received</small>
               <strong>
                 {money(data.money.collected - data.money.refunds)}
               </strong>
@@ -546,8 +547,28 @@ function Overview() {
     </>
   );
 }
+function PaymentEditor({ id, method, status, orderStatus, revision, amount }: {
+  id: string; method: string; status: string; orderStatus: string; revision: number; amount: number;
+}) {
+  const { money } = useShop();
+  const options = paymentOptions(method, status, orderStatus);
+  if (!options.length) {
+    if (method !== "COD" && status === "Pending") return <p>Awaiting confirmation from the payment provider.</p>;
+    return <p>Payment status · <strong>{paymentLabel(status)}</strong></p>;
+  }
+  return (
+    <Form key={revision} action="payment.status" values={{ id, revision }} label="Save payment status">
+      <Field name="status" label="Payment status" required defaultValue={status}
+        options={[status, ...options].map(value => ({ value, label: paymentLabel(value) }))} />
+      <p className="muted">{options.includes("Paid")
+        ? "Choose Received once the full " + money(amount) + " has been collected."
+        : "Choose Pending to reopen collection."}</p>
+    </Form>
+  );
+}
+
 function OrderOps() {
-  const { data, user } = useShop();
+  const { data, user, path } = useShop();
   const router = useRouter();
   const o = data.order;
   const next = (workflow[o.status] || []).filter((s) =>
@@ -593,6 +614,14 @@ function OrderOps() {
           {user!.role === "super-admin" && <Drawer label="Invite a teammate"><TeamForm /></Drawer>}
           <button className="plain" type="button" onClick={() => router.refresh()}>Refresh staff list</button>
         </Drawer>
+      )}
+      {can(user, "payments.manage") && (
+        <section className="order-payment" aria-label="Payment management">
+          <h2>Payment</h2>
+          <PaymentEditor id={o.id} method={o.method} status={o.payment_status}
+            orderStatus={o.status} revision={o.payment_revision} amount={o.total} />
+          <a href={"/" + path[0] + "/payments?number=" + encodeURIComponent(o.number)}>View payment and returns</a>
+        </section>
       )}
       <OrderView o={o} staff />
       <div className="admin-forms">
@@ -788,12 +817,12 @@ function Module({ tab }: { tab: string }) {
       <>
         {search}
         <Table
-          rows={rows}
+          rows={rows.map(r => ({ ...r, payment_label: paymentLabel(r.payment_status) }))}
           cols={{
             number: "Order number",
             name: "Customer",
             status: "Status",
-            payment_status: "Payment",
+            payment_label: "Payment",
             delivery_person: "Delivery person",
             assignee: "Staff member",
             total: "BDT",
@@ -1204,11 +1233,11 @@ function Module({ tab }: { tab: string }) {
   if (tab === "payments")
     return (
       <Table
-        rows={rows}
+        rows={rows.map(r => ({ ...r, payment_label: paymentLabel(r.status) }))}
         cols={{
           number: "Order",
           method: "Method",
-          status: "Payment",
+          payment_label: "Payment",
           amount: "BDT",
           refunded: "Refunded",
           return_status: "Return",
@@ -1216,13 +1245,12 @@ function Module({ tab }: { tab: string }) {
         }}
         render={(r) => (
           <>
-            {r.order_status === "Delivered" &&
-              r.method === "COD" &&
-              r.status === "Pending" && (
-                <Action action="collection" values={{ id: r.id }}>
-                  Record COD received
-                </Action>
-              )}
+            {paymentOptions(r.method, r.status, r.order_status).length > 0 ? (
+              <Drawer label="Update payment">
+                <PaymentEditor id={r.id} method={r.method} status={r.status} orderStatus={r.order_status}
+                  revision={r.status_revision} amount={r.amount} />
+              </Drawer>
+            ) : r.method !== "COD" && r.status === "Pending" && <span>Awaiting provider confirmation</span>}
             {r.return_status === "Requested" &&
               ["Approved", "Rejected"].map((s) => (
                 <Action
@@ -1241,10 +1269,10 @@ function Module({ tab }: { tab: string }) {
                 Confirm returned stock
               </Action>
             )}
-            {r.return_status === "Received" &&
+            {(r.return_status === "Received" || (r.method === "COD" && r.order_status === "Cancelled")) &&
               ["Paid", "Partially refunded"].includes(r.status) && (
                 <Drawer label="Record refund paid">
-                  <Form action="refund" values={{ id: r.id }}>
+                  <Form action="refund" values={{ id: r.id, previous_refunded: r.refunded }}>
                     <Field
                       name="amount"
                       label="Amount returned (BDT)"

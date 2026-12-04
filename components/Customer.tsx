@@ -25,6 +25,7 @@ import {
   formValues,
 } from "./ui";
 import type { Row } from "@/lib/security";
+import { paymentLabel } from "@/lib/payment-status";
 import districts from "@/content/districts.json";
 export function Commerce() {
   const { path } = useShop();
@@ -684,7 +685,7 @@ export function OrderView({ o, staff = false }: { o: Row; staff?: boolean }) {
             </div>
           ))}
           <p>
-            {o.method} · {o.payment_status}
+            {o.method} · {t(paymentLabel(o.payment_status))}
           </p>
           {!staff &&
             onlinePayment &&

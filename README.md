@@ -58,6 +58,8 @@ Checkout automatically applies the highest qualifying spending tier to the merch
 
 Merchandise margin uses line-item cost snapshots, excludes delivery and overhead, and is labelled before refunds and expenses. Dashboard order cohorts use the order date. Period receipt reports use individual collection and refund event dates. A return covers the whole order and restocks it once when received. The finance screen records an externally completed refund.
 
+Staff with `payments.manage` can update cash-on-delivery payments on an order or under **Payments & returns → Update payment**. Select **Received** after collecting the full amount, **On hold** to pause collection, **Failed** for an unsuccessful attempt, or **Cancelled** to stop collection. **Pending** reopens collection on an active order. Cancelling a payment leaves the order open. If an order is cancelled after payment, record the actual refund from **Payments & returns**. Online receipts are confirmed by the payment provider.
+
 ## Architecture and verification
 
 Next.js App Router, React and strict TypeScript provide server-rendered pages. React Hook Form, Zod, Lucide and a shadcn-style Button support forms and navigation. PostgreSQL is authoritative for inventory, customer identity, order contents and totals. Local sessions use salted scrypt password hashes, opaque session tokens with hashed server-side copies, HTTP-only cookies and server-side checks for current access. Local recovery keys are displayed once on registration.

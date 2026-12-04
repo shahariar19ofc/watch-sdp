@@ -16,6 +16,9 @@
 .order-assignment > .form { display:flex; align-items:flex-end; flex-wrap:wrap; gap:.8rem; margin:0 0 .75rem; }
 .order-assignment > .form .field { flex:1 1 16rem; max-width:30rem; }
 .order-assignment > .form .feedback { flex-basis:100%; }
+.order-payment { margin:1.25rem 0; padding:1.25rem; border:1px solid var(--line); }
+.order-payment h2 { margin:0 0 .8rem; }
+.order-payment .form { max-width:28rem; }
 .tier-editor { margin-bottom:2rem; }
 .tier-editor > p { max-width:65ch; color:var(--muted); }
 .tier-editor .form { max-width:42rem; }

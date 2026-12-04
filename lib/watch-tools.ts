@@ -197,7 +197,7 @@ export async function followUps(t: Tx, a: Actor) {
     `WITH queue AS (
     SELECT o.number,o.status,o.created_at,coalesce(last_event.at,o.created_at) AS since,
       CASE WHEN o.status='Delivery failed' AND $1::boolean THEN 'retry'
-           WHEN o.status='Delivered' AND pay.method='COD' AND pay.status='Pending' AND $2::boolean THEN 'cash'
+           WHEN o.status='Delivered' AND pay.method='COD' AND pay.status IN ('Pending','Failed') AND $2::boolean THEN 'cash'
            WHEN o.status='Pending' AND o.created_at<=now()-interval '24 hours' AND $1::boolean THEN 'confirm'
       END AS reason
     FROM orders o JOIN payments pay ON pay.order_id=o.id
