@@ -34,6 +34,8 @@ Seed data includes six fictional watch models, three fictional brands, inventory
 
 ## Application map
 
+In **Orders**, open an order and enter the rider's name and Bangladesh mobile number under **Delivery person**. An owner or admin with assignment permission can save, replace or remove the rider without creating a staff account. The rider's contact details are visible to staff with access to that order. **Internal staff assignment** separately controls who handles the order in the dashboard.
+
 Checkout automatically applies the highest qualifying spending tier to the merchandise subtotal at current selling prices. The initial thresholds are ৳10,000 for 5%, ৳25,000 for 10%, and ৳50,000 for 15%. Savings are rounded down to whole taka. A merchandise coupon competes with the automatic saving, with the larger discount applied. A free-shipping coupon can accompany the spending discount. Staff can edit or disable the schedule under **Coupons → Automatic spending discounts**. Each order keeps the rate and savings applied at checkout.
 
 ### Buying and fulfilment tools

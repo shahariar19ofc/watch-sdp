@@ -64,3 +64,11 @@ INSERT INTO spend_offer(singleton,tiers) VALUES(true,
 ON CONFLICT DO NOTHING;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS spend_percent integer NOT NULL DEFAULT 0;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS spend_minimum integer NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS order_delivery_contacts (
+  order_id uuid PRIMARY KEY REFERENCES orders ON DELETE CASCADE,
+  name text NOT NULL,
+  phone text NOT NULL,
+  version uuid NOT NULL DEFAULT gen_random_uuid()
+);
+ALTER TABLE order_delivery_contacts ENABLE ROW LEVEL SECURITY;

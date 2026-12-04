@@ -20,6 +20,9 @@ import {
 export const productView =
   "SELECT p.id,p.slug,p.sku,p.name,p.name_bn,p.description,p.description_bn,p.price,p.sale,p.stock,p.images,p.featured,p.specs,p.warranty,p.family,p.active,p.created_at,b.name AS brand,c.name AS category,COALESCE(r.rating,0)::float AS rating,COALESCE(r.count,0)::int AS reviews FROM products p JOIN brands b ON b.id=p.brand_id JOIN categories c ON c.id=p.category_id LEFT JOIN (SELECT product_id,avg(rating) rating,count(*) count FROM reviews GROUP BY product_id) r ON r.product_id=p.id";
 export const available = "p.active AND b.active AND c.active";
+// A recipient must be able to open the assigned order in their workspace.
+export const orderAssignees = `SELECT id,name,role FROM profiles WHERE active
+  AND (role='super-admin' OR (role IN ('admin','employee') AND 'orders.view'=ANY(permissions)))`;
 export async function audit(
   t: Tx,
   a: Actor,

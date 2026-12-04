@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Boxes,
@@ -547,12 +548,52 @@ function Overview() {
 }
 function OrderOps() {
   const { data, user } = useShop();
+  const router = useRouter();
   const o = data.order;
   const next = (workflow[o.status] || []).filter((s) =>
     can(user, transitionGrant[s]),
   );
   return (
     <>
+      {(data.rider || can(user, "orders.assign")) && (
+        <section className="order-assignment" aria-label="Delivery assignment">
+          <h2>Delivery person</h2>
+          {data.rider ? <p><strong>{data.rider.name}</strong> · <a href={"tel:"+data.rider.phone}>{data.rider.phone}</a></p>
+            : <p>Enter the rider’s name and Bangladesh mobile number to assign this delivery.</p>}
+          {can(user, "orders.assign") && <>
+            <Form action="rider.save" values={{id:o.id,version:data.rider?.version ?? null}} label="Save delivery assignment">
+              <Field key={"name-"+(data.rider?.version ?? "")} name="name" label="Delivery person’s name" defaultValue={data.rider?.name ?? ""} required/>
+              <Field key={"phone-"+(data.rider?.version ?? "")} name="phone" label="Delivery mobile number" type="tel" placeholder="01XXXXXXXXX" defaultValue={data.rider?.phone ?? ""} required/>
+            </Form>
+            {data.rider && <Action className="plain" action="rider.remove" values={{id:o.id,version:data.rider.version}}>Remove delivery person</Action>}
+          </>}
+        </section>
+      )}
+      {can(user, "orders.assign") && (
+        <Drawer label="Internal staff assignment">
+          <Form action="assign" values={{ id: o.id, previous_assignee: o.assigned_to }} label="Save assignment">
+            <label className="field">
+              <span>Staff member</span>
+              <select key={o.assigned_to || "unassigned"} name="assigned_to" defaultValue={o.assigned_to || ""}>
+                <option value="">Unassigned</option>
+                {o.assigned_to && !data.staff.some((s: Row) => s.id === o.assigned_to) && (
+                  <option value={o.assigned_to}>Previous assignee (unavailable)</option>
+                )}
+                {data.staff.map((s: Row) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} · {s.role === "super-admin" ? "Owner" : s.role === "admin" ? "Admin" : "Employee"}{s.id === user!.id ? " (you)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </Form>
+          {data.staff.length < 2 && <p className="muted">{user!.role === "super-admin"
+            ? "Need another assignee? Invite a teammate with orders.view access. Once they accept, refresh the list."
+            : "The store owner can invite more teammates or grant them orders.view access."}</p>}
+          {user!.role === "super-admin" && <Drawer label="Invite a teammate"><TeamForm /></Drawer>}
+          <button className="plain" type="button" onClick={() => router.refresh()}>Refresh staff list</button>
+        </Drawer>
+      )}
       <OrderView o={o} staff />
       <div className="admin-forms">
         {next.length > 0 && (
@@ -563,24 +604,6 @@ function OrderOps() {
                 name="note"
                 label="Customer-visible note (required for cancellation or failed delivery)"
                 type="textarea"
-              />
-            </Form>
-          </Drawer>
-        )}
-        {can(user, "orders.assign") && (
-          <Drawer label="Assign employee">
-            <Form action="assign" values={{ id: o.id }}>
-              <Field
-                name="assigned_to"
-                label="Employee"
-                defaultValue={o.assigned_to || ""}
-                options={[
-                  { value: "", label: "Unassigned" },
-                  ...data.staff.map((s: Row) => ({
-                    value: s.id,
-                    label: s.name,
-                  })),
-                ]}
               />
             </Form>
           </Drawer>
@@ -771,6 +794,8 @@ function Module({ tab }: { tab: string }) {
             name: "Customer",
             status: "Status",
             payment_status: "Payment",
+            delivery_person: "Delivery person",
+            assignee: "Staff member",
             total: "BDT",
             created_at: "Placed",
           }}

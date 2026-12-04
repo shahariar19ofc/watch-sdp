@@ -5,6 +5,7 @@ import { type Actor } from "./identity.ts";
 import { type Tx } from "./database.ts";
 import {
   productView,
+  orderAssignees,
   available,
   orderDetail,
   quote,
@@ -169,7 +170,8 @@ export async function adminRead(
     const n = params.length;
     return {
       rows: await t.q(
-        orderSummary +
+        "SELECT o.*,coalesce(member.name,'Unassigned') AS assignee,coalesce(r.name,'Unassigned') AS delivery_person FROM (" +
+          orderSummary + ") o LEFT JOIN profiles member ON member.id=o.assigned_to LEFT JOIN order_delivery_contacts r ON r.order_id=o.id" +
           where +
           " AND (o.number ILIKE $" +
           (n + 1) +
@@ -188,10 +190,9 @@ export async function adminRead(
     const detail = await orderDetail(t, a, f.number || "", undefined, true);
     return {
       order: detail,
+      rider: (await t.one("SELECT name,phone,version FROM order_delivery_contacts WHERE order_id=$1", [detail.id])) ?? null,
       staff: can(u, "orders.assign")
-        ? await t.q(
-            "SELECT id,name FROM profiles WHERE role='employee' AND active",
-          )
+        ? await t.q(orderAssignees + " ORDER BY lower(name),id")
         : [],
     };
   }

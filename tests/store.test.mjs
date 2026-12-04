@@ -314,6 +314,32 @@ test("COD checkout snapshots server prices, rejects online status and replays wi
     tx((t) => scopedRead(t, customer, () => t.q("UPDATE orders SET total=0"))),
   );
 });
+test("owner and moderator can assign a manual rider privately without creating an account", async () => {
+  const save=(staff,version,name,phone)=>tx(t=>manage(t,staff,"rider.save",{id:order.id,version,name,phone}));
+  const view=who=>tx(t=>adminRead(t,who,"order",{number:order.number}));
+  const before=await view(manager);
+  assert.equal(before.rider,null);
+  assert.ok([owner,manager,employee].every(a=>before.staff.some(s=>s.id===a.user.id)));
+  await assert.rejects(save(employee,null,"Test rider","01700000002"),/Permission denied/);
+  await assert.rejects(save(guest,null,"Test rider","01700000002"));
+  await assert.rejects(save(owner,null,"Test rider","123"),/mobile number/);
+  await save(manager,null,"Test rider","+8801700000002");
+  const saved=(await view(owner)).rider;
+  assert.equal(saved.name,"Test rider"); assert.equal(saved.phone,"01700000002");
+  assert.equal((await tx(t=>adminRead(t,owner,"orders",{status:"Pending"}))).rows.find(r=>r.id===order.id).delivery_person,"Test rider");
+  const tracked=await tx(t=>orderDetail(t,guest,order.number,order.phone));
+  assert.ok(!JSON.stringify(tracked).includes("01700000002"));
+  await tx(t=>manage(t,owner,"assign",{id:order.id,assigned_to:owner.user.id}));
+  await assert.rejects(tx(t=>manage(t,manager,"assign",{id:order.id,assigned_to:customer.user.id})));
+  await tx(t=>manage(t,manager,"assign",{id:order.id,assigned_to:manager.user.id}));
+  assert.equal((await view(owner)).rider.version,saved.version);
+  await save(owner,saved.version,"Second rider","01800000003");
+  await assert.rejects(save(manager,saved.version,"Other rider","01900000004"),/updated the delivery person/);
+  const next=(await view(manager)).rider;
+  await tx(t=>manage(t,manager,"rider.remove",{id:order.id,version:next.version}));
+  assert.equal((await view(owner)).rider,null);
+  await tx(t=>manage(t,owner,"assign",{id:order.id,assigned_to:""}));
+});
 test("assignment, employee permission boundaries, fulfilment, verified reviews, returns and recorded refunds", async () => {
   await assert.rejects(
     tx((t) => orderDetail(t, employee, order.number, undefined, true)),

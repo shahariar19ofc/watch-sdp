@@ -154,6 +154,23 @@ try {
     await staff
       .getByRole("heading", { name: "Overview", exact: true })
       .waitFor();
+    if (role === "super-admin" || role === "admin") {
+      await staff.goto(origin + "/" + role + "/orders?status=Pending");
+      const orderRow = staff.getByRole("row").filter({hasText:number});
+      await orderRow.getByRole("link",{name:"Open order"}).click();
+      const rider = staff.getByRole("region",{name:"Delivery assignment"});
+      await rider.getByLabel("Delivery person’s name").fill("Test delivery rider");
+      await rider.getByLabel("Delivery mobile number").fill("01700000002");
+      await rider.getByRole("button",{name:"Save delivery assignment"}).click();
+      await rider.getByRole("link",{name:"01700000002"}).waitFor();
+      await staff.reload();
+      assert.equal(await rider.getByLabel("Delivery person’s name").inputValue(),"Test delivery rider");
+      await staff.goto(origin + "/" + role + "/orders?status=Pending");
+      await orderRow.getByRole("cell",{name:"Test delivery rider",exact:true}).waitFor();
+      await orderRow.getByRole("link",{name:"Open order"}).click();
+      await rider.getByRole("button",{name:"Remove delivery person"}).click();
+      await rider.getByRole("link",{name:"01700000002"}).waitFor({state:"detached"});
+    }
     if (role === "super-admin") {
       for (const [tab, heading] of [
         ["products", "Products"],

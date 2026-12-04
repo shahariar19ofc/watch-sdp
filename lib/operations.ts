@@ -20,6 +20,7 @@ import {
   audit,
   notify,
   changeStatus,
+  orderAssignees,
   normalizePhone,
 } from "./commerce.ts";
 const permitted: Record<string, string> = {
@@ -36,6 +37,8 @@ const permitted: Record<string, string> = {
   page: "content.manage",
   customer: "customers.manage",
   assign: "orders.assign",
+  "rider.save": "orders.assign",
+  "rider.remove": "orders.assign",
   collection: "payments.manage",
   refund: "payments.manage",
   returnDecision: "payments.manage",
@@ -411,20 +414,38 @@ export async function manage(t: Tx, a: Actor, action: string, b: Row) {
       await t.q("DELETE FROM sessions WHERE user_id=$1", [u.id]);
   } else if (action === "assign") {
     const staff = b.assigned_to ? id.parse(b.assigned_to) : null;
+    const order = await t.one("SELECT id,number,assigned_to FROM orders WHERE id=$1 FOR UPDATE", [id.parse(b.id)]);
+    requireThat(order, "Order unavailable.");
+    if (order.assigned_to === staff) return { message: "Assignment is up to date." };
+    if ("previous_assignee" in b)
+      requireThat(order.assigned_to === b.previous_assignee, "Another staff member changed this assignment. Refresh the order and try again.", 409);
     if (staff)
       requireThat(
-        await t.one(
-          "SELECT id FROM profiles WHERE id=$1 AND role='employee' AND active",
-          [staff],
-        ),
-        "Choose an active employee.",
+        await t.one(orderAssignees + " AND id=$1 FOR SHARE", [staff]),
+        "Choose an active staff member with order access.",
       );
-    const o = await t.one(
-      "UPDATE orders SET assigned_to=$2 WHERE id=$1 RETURNING number",
-      [id.parse(b.id), staff],
+    await t.q("UPDATE orders SET assigned_to=$2 WHERE id=$1", [order.id, staff]);
+    await notify(t, staff, order.number + " · Assigned to you");
+  } else if (action === "rider.save" || action === "rider.remove") {
+    const orderId = id.parse(b.id);
+    const expectedVersion = id.nullable().parse(b.version);
+    requireThat(await t.one("SELECT id FROM orders WHERE id=$1 FOR UPDATE", [orderId]), "Order unavailable.", 404);
+    const current = await t.one("SELECT name,phone,version FROM order_delivery_contacts WHERE order_id=$1", [orderId]);
+    const remove = action === "rider.remove";
+    const name = remove ? "" : str(100, 1).parse(b.name);
+    const phone = remove ? "" : normalizePhone(b.phone);
+    if (remove && !current) return { message: "Delivery person is already unassigned." };
+    if (!remove && current?.name === name && current.phone === phone) return { message: "Delivery assignment is up to date." };
+    requireThat((current?.version ?? null) === expectedVersion,
+      "Another staff member updated the delivery person. Refresh the order before saving.", 409);
+    if (remove) await t.q("DELETE FROM order_delivery_contacts WHERE order_id=$1", [orderId]);
+    else await t.q(
+      `INSERT INTO order_delivery_contacts(order_id,name,phone) VALUES($1,$2,$3)
+       ON CONFLICT(order_id) DO UPDATE SET name=excluded.name,phone=excluded.phone,version=gen_random_uuid()`,
+      [orderId,name,phone],
     );
-    requireThat(o, "Order unavailable.");
-    await notify(t, staff, o.number + " · Assigned to you");
+    await audit(t, a, remove ? "Delivery person removed" : "Delivery person assigned", orderId);
+    return { message: remove ? "Delivery person removed." : "Delivery assignment saved." };
   } else if (action === "delivery") {
     const o = await t.one(
       "UPDATE orders SET courier=$2,tracking=$3,internal_note=$4 WHERE id=$1 AND ($5::boolean OR assigned_to=$6) RETURNING id",

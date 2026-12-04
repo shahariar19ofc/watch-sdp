@@ -11,6 +11,11 @@
   margin-bottom: 8px;
 }
 .tool-page { padding-bottom:72px; }
+.order-assignment { margin:1.25rem 0; padding:1.25rem; background:var(--ivory); border-left:3px solid var(--green); }
+.order-assignment h2 { margin:0 0 .8rem; }
+.order-assignment > .form { display:flex; align-items:flex-end; flex-wrap:wrap; gap:.8rem; margin:0 0 .75rem; }
+.order-assignment > .form .field { flex:1 1 16rem; max-width:30rem; }
+.order-assignment > .form .feedback { flex-basis:100%; }
 .tier-editor { margin-bottom:2rem; }
 .tier-editor > p { max-width:65ch; color:var(--muted); }
 .tier-editor .form { max-width:42rem; }
