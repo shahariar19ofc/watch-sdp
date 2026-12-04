@@ -1,0 +1,15 @@
+export const reportTypes = [
+  "Daily receipts",
+  "Monthly receipts",
+  "Yearly receipts",
+  "Orders",
+  "Products",
+  "Inventory",
+  "Brands",
+  "Customers",
+  "Staff activity",
+  "Payments",
+  "Cancellations",
+  "Refunds",
+  "Merchandise margin",
+];

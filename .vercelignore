@@ -1,0 +1,9 @@
+data/
+.env*
+*.log
+*.zip
+*.tgz
+tests/
+.next/
+node_modules/
+.vercel/

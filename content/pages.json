@@ -1,0 +1,79 @@
+[
+  {
+    "slug": "about",
+    "title": "About WATCH ZONE",
+    "body": "WATCH ZONE is a local demonstration of a Bangladesh watch shop. Browse the collection, compare dials and movements, and follow a cash-on-delivery order from checkout to delivery.\n\nThe names, images, specifications, prices and stock in the starting collection are sample catalogue data. This installation is for exploring the shop and its day-to-day operations.",
+    "titleBn": "ওয়াচ জোন সম্পর্কে",
+    "bodyBn": "ওয়াচ জোন বাংলাদেশের একটি ঘড়ির দোকানের স্থানীয় ডেমো। সংগ্রহ থেকে ঘড়ি বেছে নিন, ডায়াল ও মুভমেন্ট তুলনা করুন এবং ক্যাশ অন ডেলিভারি অর্ডারের অগ্রগতি দেখুন।\n\nপ্রাথমিক সংগ্রহের নাম, ছবি, বিবরণ, দাম ও স্টক নমুনা হিসেবে দেওয়া হয়েছে।"
+  },
+  {
+    "slug": "contact",
+    "title": "Contact the shop",
+    "body": "For an order enquiry, have your order number ready. Mention the item and the help you need. Your order confirmation contains the information used to look up its progress.\n\nThis local demonstration has no published shop telephone number, email address or physical counter.",
+    "titleBn": "যোগাযোগ",
+    "bodyBn": "অর্ডার সম্পর্কে জানতে অর্ডার নম্বরটি সঙ্গে রাখুন। কোন পণ্য এবং কী ধরনের সাহায্য দরকার তা উল্লেখ করুন। অর্ডারের অগ্রগতি দেখতে প্রয়োজনীয় তথ্য অর্ডার নিশ্চিতকরণে পাবেন।\n\nএই স্থানীয় ডেমোর জন্য কোনো দোকানের ফোন নম্বর, ইমেইল বা ঠিকানা প্রকাশ করা হয়নি।"
+  },
+  {
+    "slug": "faq",
+    "title": "Frequently asked questions",
+    "body": "How do I place an order?\nChoose a watch, add it to your bag, and enter your delivery details at checkout. Review the charge for your district before placing the order.\n\nCan I check out as a guest?\nYes. Keep the order number and tracking details shown after checkout. Signed-in customers can also find their purchases in their account.\n\nWhich payment method can I try?\nChoose cash on delivery. The local demonstration records the order for fulfilment and does not collect money.",
+    "titleBn": "সাধারণ প্রশ্ন",
+    "bodyBn": "কীভাবে অর্ডার করব?\nঘড়ি বেছে নিয়ে ব্যাগে যোগ করুন এবং চেকআউটে ঠিকানা দিন। অর্ডার দেওয়ার আগে আপনার জেলার ডেলিভারি চার্জ দেখে নিন।\n\nঅ্যাকাউন্ট ছাড়া অর্ডার করা যাবে?\nহ্যাঁ। চেকআউট শেষে দেখানো অর্ডার নম্বর ও ট্র্যাকিং তথ্য সংরক্ষণ করুন। অ্যাকাউন্টে প্রবেশ করলে নিজের অর্ডার সেখানেও দেখতে পাবেন।\n\nকোন পেমেন্ট পদ্ধতি ব্যবহার করা যাবে?\nক্যাশ অন ডেলিভারি বেছে নিন। স্থানীয় ডেমো অর্ডার সংরক্ষণ করে, কোনো টাকা সংগ্রহ করে না।"
+  },
+  {
+    "slug": "privacy",
+    "title": "Privacy in the demo",
+    "body": "Checkout asks for the name, phone number and address needed to prepare a delivery. An account links its owner's orders and saved items. Authorised staff use order details to process fulfilment.\n\nUse sample contact details when presenting this local project. Keep guest tracking details private.",
+    "titleBn": "ডেমোতে গোপনীয়তা",
+    "bodyBn": "ডেলিভারির জন্য চেকআউটে নাম, ফোন নম্বর ও ঠিকানা চাওয়া হয়। অ্যাকাউন্টের সঙ্গে তার মালিকের অর্ডার ও পছন্দের পণ্য যুক্ত থাকে। অনুমোদিত কর্মীরা অর্ডারের তথ্য দিয়ে ডেলিভারির কাজ করেন।\n\nস্থানীয় প্রকল্পটি উপস্থাপনায় নমুনা যোগাযোগের তথ্য ব্যবহার করুন। অতিথি অর্ডারের ট্র্যাকিং তথ্য গোপন রাখুন।"
+  },
+  {
+    "slug": "terms",
+    "title": "Using this demonstration",
+    "body": "Use the storefront to explore a sample retail purchase. Placing an order records your choices and reduces available sample stock. Prices are in Bangladeshi taka. Check the item, quantity and delivery charge before confirming.\n\nCatalogue entries and order records belong to this installation. A store operator can replace this text with their published terms before accepting real purchases.",
+    "titleBn": "ডেমো ব্যবহারের শর্ত",
+    "bodyBn": "নমুনা কেনাকাটার অভিজ্ঞতা নিতে দোকানটি ব্যবহার করুন। অর্ডার দিলে আপনার পছন্দ সংরক্ষিত হয় এবং নমুনা স্টক কমে। দাম বাংলাদেশি টাকায় দেওয়া। নিশ্চিত করার আগে পণ্য, পরিমাণ ও ডেলিভারি চার্জ মিলিয়ে নিন।\n\nএই ইনস্টলেশনের জন্যই পণ্য ও অর্ডার সংরক্ষিত হয়। বাস্তব কেনাকাটা চালুর আগে দোকান কর্তৃপক্ষ এখানে নিজস্ব শর্ত প্রকাশ করতে পারবেন।"
+  },
+  {
+    "slug": "shipping",
+    "title": "Shipping and delivery",
+    "body": "Choose your district and enter the area, building or house number and street details. A nearby landmark can help the person making the delivery.\n\nCheckout shows the configured delivery charge before you confirm. Keep your order number and tracking details to follow changes recorded by the fulfilment team. The local demonstration does not dispatch parcels.",
+    "titleBn": "পণ্য সরবরাহ",
+    "bodyBn": "জেলা বেছে নিয়ে এলাকা, বাড়ি বা ভবন নম্বর ও রাস্তার বিবরণ দিন। কাছের কোনো পরিচিত স্থানের নাম ডেলিভারিতে সহায়ক হতে পারে।\n\nনিশ্চিত করার আগে চেকআউটে নির্ধারিত ডেলিভারি চার্জ দেখতে পাবেন। অগ্রগতি জানতে অর্ডার নম্বর ও ট্র্যাকিং তথ্য সংরক্ষণ করুন। এই স্থানীয় ডেমো থেকে পার্সেল পাঠানো হয় না।"
+  },
+  {
+    "slug": "returns",
+    "title": "Returns and refunds",
+    "body": "Have the order number, product name and reason ready when asking for a return. Keep any packaging and order records while the request is under review.\n\nA return request and a refund are separate records. If staff approve a return, check the order for its follow-up status. Monetary transfers are outside this local demonstration.",
+    "titleBn": "ফেরত ও অর্থ ফেরত",
+    "bodyBn": "পণ্য ফেরতের অনুরোধ করার সময় অর্ডার নম্বর, পণ্যের নাম ও কারণ উল্লেখ করুন। অনুরোধটি পর্যালোচনার সময় প্যাকেজিং ও অর্ডারের তথ্য সংরক্ষণ করুন।\n\nপণ্য ফেরতের অনুরোধ ও অর্থ ফেরতের তথ্য আলাদাভাবে রাখা হয়। ফেরত অনুমোদিত হলে অগ্রগতি জানতে অর্ডার দেখুন। এই স্থানীয় ডেমোতে টাকা লেনদেন হয় না।"
+  },
+  {
+    "slug": "warranty",
+    "title": "Warranty information",
+    "body": "A watch's warranty depends on the seller, model and coverage supplied with it. Keep the receipt, reference number and any warranty card together.\n\nThe sample collection illustrates how a shop can present product information. A live merchant should publish the duration, exclusions and service contact for each model before sale.",
+    "titleBn": "ওয়ারেন্টির তথ্য",
+    "bodyBn": "ওয়ারেন্টি বিক্রেতা, মডেল ও পণ্যের সঙ্গে দেওয়া শর্তের ওপর নির্ভর করে। রসিদ, রেফারেন্স নম্বর ও ওয়ারেন্টি কার্ড একসঙ্গে রাখুন।\n\nনমুনা সংগ্রহে পণ্যের তথ্য উপস্থাপনের পদ্ধতি দেখানো হয়েছে। বাস্তব বিক্রেতা বিক্রির আগে প্রতিটি মডেলের ওয়ারেন্টির মেয়াদ, প্রযোজ্য শর্ত ও সেবাকেন্দ্রের তথ্য প্রকাশ করবেন।"
+  },
+  {
+    "slug": "authenticity",
+    "title": "Product identification",
+    "body": "The sample brands and models in this catalogue were created for this demonstration. Each product has a stock keeping unit (SKU) that identifies its record in the shop.\n\nFor a retail purchase, ask the seller for the manufacturer's reference and any supporting documents. An inventory code alone does not establish a watch's origin.",
+    "titleBn": "পণ্যের পরিচয়",
+    "bodyBn": "এই সংগ্রহের নমুনা ব্র্যান্ড ও মডেলগুলো ডেমোর জন্য তৈরি। প্রতিটি পণ্যের নিজস্ব স্টক কোড (SKU) দিয়ে দোকানের রেকর্ড খুঁজে পাওয়া যায়।\n\nবাস্তবে ঘড়ি কেনার সময় বিক্রেতার কাছে প্রস্তুতকারকের রেফারেন্স ও প্রাসঙ্গিক নথি চাইতে পারেন। শুধু স্টক কোড দেখে ঘড়িটির উৎপত্তি নিশ্চিত করা যায় না।"
+  },
+  {
+    "slug": "guide-watch-fit",
+    "title": "Finding the right case size",
+    "body": "A 40 mm watch can feel quite different from another watch of the same diameter. The distance between the tips of its lugs determines how far it stretches across your wrist. Case thickness matters if you wear a close-fitting cuff.\n\nMeasure a watch you already enjoy wearing. Compare its width, thickness and lug-to-lug length with the next one you try. When fastening the strap, check that the lugs rest inside the edges of your wrist and the clasp sits comfortably underneath.",
+    "titleBn": "ঘড়ির সঠিক মাপ বেছে নিন",
+    "bodyBn": "একই ৪০ মিমি ব্যাসের দুটি ঘড়িও হাতে আলাদা লাগতে পারে। স্ট্র্যাপ লাগানোর দুই প্রান্তের দূরত্ব ঠিক করে ঘড়ি কবজির কতটা জুড়ে থাকবে। আঁটসাঁট কাফ পরলে ঘড়ির পুরুত্বও গুরুত্বপূর্ণ।\n\nহাতে আরাম লাগে এমন একটি ঘড়ির প্রস্থ, পুরুত্ব ও দুই প্রান্তের দূরত্ব মেপে তুলনা করুন। স্ট্র্যাপ আটকালে ঘড়ির প্রান্ত যেন কবজির বাইরে বেরিয়ে না যায় এবং ক্ল্যাস্পটি নিচে আরামে থাকে।"
+  },
+  {
+    "slug": "guide-movements",
+    "title": "Quartz or automatic?",
+    "body": "A quartz movement uses an electronic oscillator to keep time. Most everyday quartz watches draw power from a small battery. They suit a watch rotation because they keep running while you wear something else.\n\nAn automatic movement stores energy in a mainspring. A rotor turns as you move your wrist and helps wind that spring. If you leave an automatic watch still for longer than its power reserve, it stops. Reset the time and follow the model's winding instructions before wearing it again.",
+    "titleBn": "কোয়ার্টজ নাকি অটোমেটিক?",
+    "bodyBn": "কোয়ার্টজ মুভমেন্টে সময় মাপতে ইলেকট্রনিক অসিলেটর ব্যবহৃত হয়। বেশির ভাগ দৈনন্দিন কোয়ার্টজ ঘড়ি ছোট ব্যাটারিতে চলে। অন্য ঘড়ি পরলেও এটি চলতে থাকে।\n\nঅটোমেটিক মুভমেন্টের মেইনস্প্রিং শক্তি সঞ্চয় করে। কবজির নড়াচড়ায় রোটর ঘুরে স্প্রিংটিতে দম দেয়। পাওয়ার রিজার্ভের চেয়ে বেশি সময় স্থির রাখলে ঘড়িটি থেমে যায়। আবার পরার আগে সময় ঠিক করুন এবং মডেলটির নির্দেশনা অনুযায়ী দম দিন।"
+  }
+]
